@@ -1,0 +1,103 @@
+---
+import { withBase } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import { OLRS, OLR_CODES, olrSlug } from '../../consts';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const rows = OLR_CODES.map((code) => ({
+  code,
+  text: OLRS[code],
+  count: posts.filter((p) => p.data.olr.includes(code)).length,
+}));
+---
+
+<Base title="Leerresultaten" description="Welke posts tonen welk leerresultaat? Handig voor de procesrapporten.">
+  <div class="wrap page">
+    <header class="page__head">
+      <p class="eyebrow">Leerresultaten</p>
+      <h1>OLR's</h1>
+      <p class="lede">
+        Elke post is gekoppeld aan de leerresultaten die hij aantoont. Klik op een OLR om alle bewijs
+        te zien, handig voor de procesrapporten.
+      </p>
+    </header>
+
+    <ul class="olrs">
+      {
+        rows.map((r) => (
+          <li>
+            <a href={withBase(`/olr/${olrSlug(r.code)}/`)} class:list={['olr', { 'olr--empty': r.count === 0 }]}>
+              <span class="olr__code">{r.code}</span>
+              <span class="olr__text">{r.text}</span>
+              <span class="olr__count">
+                {r.count} {r.count === 1 ? 'post' : 'posts'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .page__head {
+    max-width: var(--measure);
+    margin-bottom: 2.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.3rem);
+    margin: 0.6rem 0 0.8rem;
+    font-weight: 550;
+  }
+  .lede {
+    color: var(--ink-2);
+    margin: 0;
+  }
+  .olrs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .olr {
+    display: grid;
+    grid-template-columns: 8rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .olr__code {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-ink);
+  }
+  .olr__count {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .olr:hover .olr__text {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .olr--empty .olr__code {
+    color: var(--ink-3);
+  }
+  @media (max-width: 40rem) {
+    .olr {
+      grid-template-columns: 1fr auto;
+      row-gap: 0.25rem;
+    }
+    .olr__text {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import { withBase } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { OLRS, OLR_CODES, olrSlug, type OlrCode } from '../../consts';
+import { frameNo, getPosts } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return OLR_CODES.map((code) => ({ params: { code: olrSlug(code) }, props: { code } }));
+}
+
+const { code } = Astro.props as { code: OlrCode };
+const posts = await getPosts();
+const items = posts
+  .map((post, i) => ({ post, frame: frameNo(i) }))
+  .filter(({ post }) => post.data.olr.includes(code));
+---
+
+<Base title={code} description={OLRS[code]}>
+  <div class="wrap page">
+    <header class="page__head">
+      <p class="eyebrow"><a href={withBase('/olr/')}>← Alle OLR's</a></p>
+      <h1>{code}</h1>
+      <p class="lede">{OLRS[code]}</p>
+    </header>
+    {
+      items.length > 0 ? (
+        <PostList items={items} />
+      ) : (
+        <p class="empty">Nog geen posts gekoppeld aan dit leerresultaat.</p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .page__head {
+    max-width: var(--measure);
+    margin-bottom: 2.5rem;
+  }
+  .page__head .eyebrow a {
+    text-decoration: none;
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.3rem);
+    margin: 0.6rem 0 0.8rem;
+    font-weight: 550;
+    color: var(--accent-ink);
+  }
+  .lede {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+    margin: 0;
+  }
+  .empty {
+    color: var(--ink-3);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: var(--measure);
+  }
+</style>

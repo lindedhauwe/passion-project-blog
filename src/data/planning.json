@@ -1,0 +1,36 @@
+[
+  { "taak": "Brainstorm in de klas (passie, toekomst, favoriete projecten)", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR01-I-1"] },
+  { "taak": "Medium kiezen: frame-by-frame animatie", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR01-I-1"] },
+  { "taak": "Onderzoek: soorten frame-by-frame + apps vergelijken", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR03-I-1", "OLR07-I-1"] },
+  { "taak": "Eerste test in Procreate Dreams (tutorial)", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR04-I-1"] },
+  { "taak": "Feedback verwerken: doel, doelgroep en waarom bepalen", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR01-I-1", "OLR10-I-1"] },
+  { "taak": "Concept kiezen → Gen Z & liefde", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR01-I-1"] },
+  { "taak": "Onderwerp en onderzoeksvraag vastleggen", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR01-I-1"] },
+  { "taak": "Blog opzetten (Notion → Astro)", "week": "Voorbereiding (dec)", "status": "Done", "olr": ["OLR06-I-1"] },
+  { "taak": "Werkplanning opmaken (milestones + deliverables)", "week": "Voorbereiding (dec)", "status": "To do", "olr": ["OLR02-I-1"] },
+  { "taak": "Belgische/Vlaamse cijfers zoeken of eigen enquête bij Gen Z", "week": "Voorbereiding (dec)", "status": "To do", "olr": ["OLR01-I-1", "OLR05-I-2"] },
+  { "taak": "Core project statement invullen (1e versie)", "week": "Voorbereiding (dec)", "status": "To do", "deadline": "2026-12-04", "olr": ["OLR01-I-1"] },
+  { "taak": "Pitch voorbereiden", "week": "Voorbereiding (dec)", "status": "To do", "deadline": "2026-12-05", "olr": ["OLR06-I-1"] },
+  { "taak": "Pitch-reflectie invullen en bespreken met coach", "week": "Voorbereiding (dec)", "status": "To do", "olr": ["OLR10-I-1"] },
+
+  { "taak": "Eerste gesprek met coach", "week": "Week 1", "status": "To do", "olr": [] },
+  { "taak": "Moodboard / styleboard maken", "week": "Week 1", "status": "To do", "olr": ["OLR03-I-2"] },
+  { "taak": "Bronnen en referenties verzamelen", "week": "Week 1", "status": "To do", "olr": ["OLR07-I-1"] },
+
+  { "taak": "Eerste experimenten met nieuwe tools/technieken", "week": "Week 2", "status": "To do", "olr": ["OLR03-I-1", "OLR04-I-1"] },
+
+  { "taak": "Usertest plannen", "week": "Week 3", "status": "To do", "olr": ["OLR05-I-2"] },
+  { "taak": "Itereren op beeldtaal", "week": "Week 3", "status": "To do", "olr": ["OLR03-I-2"] },
+
+  { "taak": "Usertest uitvoeren en verwerken", "week": "Week 4", "status": "To do", "olr": ["OLR05-I-1", "OLR05-I-2"] },
+  { "taak": "Procesrapport bijwerken", "week": "Week 4", "status": "To do", "olr": ["OLR10-I-1"] },
+
+  { "taak": "Eindresultaat afwerken", "week": "Week 5", "status": "To do", "olr": ["OLR03-I-3"] },
+  { "taak": "Eindpresentatie maken", "week": "Week 5", "status": "To do", "olr": ["OLR06-I-1"] },
+  { "taak": "Generale repetitie bij coach", "week": "Week 5", "status": "To do", "olr": [] },
+
+  { "taak": "Eindpresentatie voor externe jury", "week": "Week 6 – Jury", "status": "To do", "olr": ["OLR06-I-1"] },
+  { "taak": "Core project statement indienen (2e versie)", "week": "Week 6 – Jury", "status": "To do", "olr": [] },
+  { "taak": "Presentatie + finale bronbestanden indienen", "week": "Week 6 – Jury", "status": "To do", "olr": [] },
+  { "taak": "Project indienen bij The Rookies 2027", "week": "Week 6 – Jury", "status": "To do", "olr": [] }
+]

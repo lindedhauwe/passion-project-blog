@@ -1,0 +1,27 @@
+---
+import { withBase } from '../lib/url';
+import { POST_TYPES, olrSlug } from '../consts';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  linkOlr?: boolean;
+}
+const { post, linkOlr = false } = Astro.props;
+const { type, olr } = post.data;
+---
+
+<div class="tags">
+  <span class="tag tag--type">{POST_TYPES[type]}</span>
+  {
+    olr.map((code) =>
+      linkOlr ? (
+        <a class="tag" href={withBase(`/olr/${olrSlug(code)}/`)}>
+          {code}
+        </a>
+      ) : (
+        <span class="tag">{code}</span>
+      ),
+    )
+  }
+</div>

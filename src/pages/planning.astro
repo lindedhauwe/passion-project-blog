@@ -1,0 +1,411 @@
+---
+import { withBase } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import planning from '../data/planning.json';
+import { PHASES, PHASE_DATES, PHASE_RANGES, olrSlug } from '../consts';
+
+type Status = 'To do' | 'In progress' | 'Done';
+type Task = {
+  taak: string;
+  week: (typeof PHASES)[number];
+  status: Status;
+  deadline?: string;
+  olr: string[];
+};
+const tasks = planning as Task[];
+
+const COLUMNS: { status: Status; label: string }[] = [
+  { status: 'To do', label: 'To do' },
+  { status: 'In progress', label: 'In progress' },
+  { status: 'Done', label: 'Done' },
+];
+const fmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' });
+
+const weeks = PHASES.map((phase, i) => {
+  const list = tasks.filter((t) => t.week === phase);
+  return {
+    phase,
+    index: i,
+    slug: `week-${i}`,
+    range: PHASE_RANGES[phase],
+    columns: COLUMNS.map((c) => ({ ...c, tasks: list.filter((t) => t.status === c.status) })),
+    total: list.length,
+    done: list.filter((t) => t.status === 'Done').length,
+  };
+});
+
+// Huidige week op het moment van bouwen (de browser rekent het opnieuw uit).
+const today = new Date().toISOString().slice(0, 10);
+const findCurrent = (d: string) => {
+  const i = weeks.findIndex((w) => d >= w.range[0] && d <= w.range[1]);
+  if (i !== -1) return i;
+  return d < weeks[0].range[0] ? 0 : weeks.length - 1;
+};
+const current = findCurrent(today);
+
+const total = tasks.length;
+const done = tasks.filter((t) => t.status === 'Done').length;
+---
+
+<Base title="Planning" description="Mijn werkplanning per week: to do, in progress en done.">
+  <div class="wrap page">
+    <header class="page__head">
+      <p class="eyebrow">Werkplanning</p>
+      <h1>Planning</h1>
+      <p class="lede">{done} van {total} taken afgerond over het hele project.</p>
+      <div class="progress" role="img" aria-label={`${done} van ${total} taken afgerond`}>
+        <span style={`width:${(done / total) * 100}%`}></span>
+      </div>
+    </header>
+
+    <div class="board" data-board data-ranges={JSON.stringify(weeks.map((w) => w.range))}>
+      <div class="weeknav">
+        <button type="button" class="step" data-step="-1" aria-label="Vorige week">←</button>
+        <div class="weeknav__title" aria-live="polite">
+          {
+            weeks.map((w) => (
+              <div class="weeknav__label" data-label={w.index} hidden={w.index !== current}>
+                <h2>{w.phase}</h2>
+                <span class="eyebrow">{PHASE_DATES[w.phase]}</span>
+                <span class="now" data-now hidden={w.index !== current}>
+                  Huidige week
+                </span>
+              </div>
+            ))
+          }
+        </div>
+        <button type="button" class="step" data-step="1" aria-label="Volgende week">→</button>
+      </div>
+
+      <ol class="pills" aria-label="Spring naar week">
+        {
+          weeks.map((w) => (
+            <li>
+              <a
+                href={`#${w.slug}`}
+                data-pill={w.index}
+                aria-current={w.index === current ? 'step' : undefined}
+                title={`${w.phase} · ${w.done}/${w.total} klaar`}
+              >
+                {w.index === 0 ? 'Voorb.' : `W${w.index}`}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      {
+        weeks.map((w) => (
+          <section class="week" id={w.slug} data-week={w.index} hidden={w.index !== current}>
+            <h2 class="visually-hidden">{w.phase}</h2>
+            <div class="columns">
+              {w.columns.map((col) => (
+                <div class:list={['col', `col--${col.status.replace(' ', '-').toLowerCase()}`]}>
+                  <h3 class="col__head">
+                    <span class="col__dot" aria-hidden="true" />
+                    {col.label}
+                    <span class="col__count">{col.tasks.length}</span>
+                  </h3>
+                  {col.tasks.length > 0 ? (
+                    <ul>
+                      {col.tasks.map((t) => (
+                        <li class="card">
+                          <span class="card__title">{t.taak}</span>
+                          {(t.deadline || t.olr.length > 0) && (
+                            <span class="card__meta">
+                              {t.deadline && (
+                                <span class="deadline">deadline {fmt.format(new Date(t.deadline))}</span>
+                              )}
+                              {t.olr.map((c) => (
+                                <a class="tag" href={withBase(`/olr/${olrSlug(c)}/`)}>
+                                  {c}
+                                </a>
+                              ))}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p class="empty">Niets</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (board) {
+    const weeks = [...board.querySelectorAll<HTMLElement>('[data-week]')];
+    const labels = [...board.querySelectorAll<HTMLElement>('[data-label]')];
+    const pills = [...board.querySelectorAll<HTMLAnchorElement>('[data-pill]')];
+    const prev = board.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+    const next = board.querySelector<HTMLButtonElement>('[data-step="1"]')!;
+
+    // Huidige week bepalen op basis van vandaag (lokale datum)
+    const ranges: [string, string][] = JSON.parse(board.dataset.ranges ?? '[]');
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    let current = ranges.findIndex(([s, e]) => today >= s && today <= e);
+    if (current === -1) current = ranges.length && today < ranges[0][0] ? 0 : weeks.length - 1;
+
+    let active = current;
+    const fromHash = () => {
+      const m = location.hash.match(/^#week-(\d+)$/);
+      return m ? Math.min(Math.max(+m[1], 0), weeks.length - 1) : null;
+    };
+
+    const show = (i: number) => {
+      active = i;
+      weeks.forEach((w, j) => (w.hidden = j !== i));
+      labels.forEach((l, j) => {
+        l.hidden = j !== i;
+        const now = l.querySelector<HTMLElement>('[data-now]');
+        if (now) now.hidden = j !== current;
+      });
+      pills.forEach((p, j) => {
+        if (j === i) p.setAttribute('aria-current', 'step');
+        else p.removeAttribute('aria-current');
+        p.classList.toggle('is-now', j === current);
+      });
+      prev.disabled = i === 0;
+      next.disabled = i === weeks.length - 1;
+    };
+
+    const go = (i: number) => {
+      history.replaceState(null, '', `#week-${i}`);
+      show(i);
+    };
+
+    prev.addEventListener('click', () => go(Math.max(active - 1, 0)));
+    next.addEventListener('click', () => go(Math.min(active + 1, weeks.length - 1)));
+    pills.forEach((p, j) =>
+      p.addEventListener('click', (e) => {
+        e.preventDefault();
+        go(j);
+      }),
+    );
+    addEventListener('hashchange', () => {
+      const h = fromHash();
+      if (h !== null) show(h);
+    });
+
+    show(fromHash() ?? current);
+  }
+</script>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .page__head {
+    max-width: var(--measure);
+    margin-bottom: 2.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.3rem);
+    margin: 0.6rem 0 0.8rem;
+    font-weight: 550;
+  }
+  .lede {
+    color: var(--ink-2);
+    margin: 0 0 1rem;
+  }
+  .progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  /* week navigatie */
+  .weeknav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .weeknav__title {
+    flex: 1;
+    min-width: 0;
+  }
+  .weeknav__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.8rem;
+  }
+  .weeknav__label[hidden],
+  .now[hidden] {
+    display: none;
+  }
+  .weeknav h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+  .now {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3em 0.7em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+  .step {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+  .step:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .step:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .weeknav .step:first-child {
+    order: 0;
+  }
+  .weeknav__title {
+    order: 1;
+  }
+  .weeknav .step:last-child {
+    order: 2;
+  }
+
+  .pills {
+    list-style: none;
+    margin: 1rem 0 1.5rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .pills a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .pills a.is-now {
+    border-color: var(--accent);
+  }
+  .pills a[aria-current] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  /* kanban */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 50rem) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  .col {
+    background: var(--paper-2);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+  }
+  .col__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.8rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  .col__dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    border: 2px solid var(--ink-3);
+  }
+  .col--in-progress .col__dot {
+    border-color: var(--accent);
+    background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  }
+  .col--done .col__dot {
+    border-color: var(--done);
+    background: var(--done);
+  }
+  .col__count {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .card {
+    display: grid;
+    gap: 0.5rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    line-height: 1.35;
+    font-size: 0.95rem;
+  }
+  .col--done .card__title {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-color: var(--line);
+  }
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+  .card__meta .tag {
+    font-size: 0.68rem;
+  }
+  .deadline {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .empty {
+    margin: 0;
+    padding: 0.6rem 0.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+</style>

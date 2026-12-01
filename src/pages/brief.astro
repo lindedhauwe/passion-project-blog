@@ -1,0 +1,111 @@
+---
+import { withBase } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import { RESEARCH_QUESTION } from '../consts';
+
+const goals: { text: string; done?: boolean }[] = [
+  { text: 'Eigen briefing opstellen: onderwerp, onderzoeksvraag, deliverables en verwacht eindresultaat' },
+  { text: 'Blog bijhouden en regelmatig updaten (gelezen bronnen, gesprekken, iteraties, methodes, museumbezoeken, interviews, feedback, usertests, styleboards, …)' },
+  { text: 'Core project statement indienen: 1e keer, vóór de pitch' },
+  { text: 'Gedetailleerde werkplanning maken (milestones, deliverables) en tijdig bijsturen' },
+  { text: 'Pitch op 5 december' },
+  { text: 'Pitch-reflectie invullen (template) en bespreken met coach' },
+  { text: 'Regelmatig mijn proces bespreken met mijn coach' },
+  { text: 'Procesrapporten maken (tonen, niet vertellen) en telkens koppelen aan de juiste OLR' },
+  { text: 'Generale repetitie van de eindpresentatie bij coach (week vóór de jury)' },
+  { text: 'Core project statement indienen: 2e keer, bij de eindpresentatie' },
+  { text: 'Eindpresentatie voor externe jury: week van 8 februari (eindresultaat + proces van de voorbije weken)' },
+  { text: 'Presentatie + finale bronbestanden indienen' },
+  { text: 'Project indienen bij The Rookies 2027' },
+];
+
+/** Vul hier je coachmomenten aan. */
+const coach = {
+  name: '', // naam van je coach
+  meetings: [
+    {
+      date: '18/11',
+      topic: 'Eerste concepten + test in Procreate Dreams',
+      feedback: 'Groter doel, doelgroep en waarom zoeken; combo frame-by-frame + After Effects overwegen.',
+      href: '/posts/06-feedback-coach/',
+    },
+  ],
+};
+---
+
+<Base title="Brief" description="De briefing in mijn eigen woorden, wat ik moet bereiken en mijn coachmomenten.">
+  <div class="wrap page">
+    <header class="page__head">
+      <p class="eyebrow">Brief</p>
+      <h1>De briefing in mijn eigen woorden</h1>
+    </header>
+
+    <div class="prose">
+      <p>
+        Voor het Passion Project kies ik zelf een onderwerp waar ik echt gepassioneerd over ben binnen
+        visual digital design. Dat onderwerp is mijn vertrekpunt: van daaruit zoek ik een interessante
+        onderzoeksvraag die uitmondt in een visueel digitaal ontwerp.
+      </p>
+      <p>
+        Ik kies ervoor om <strong>mijn eigen briefing en deliverables</strong> te maken (en dus geen
+        D&AD-briefing). Het is de bedoeling dat ik verder ga dan wat ik de afgelopen twee jaar bij Devine
+        geleerd heb: zelfstandig nieuwe kennis en skills opdoen, experimenteren, fouten durven maken en
+        mezelf uitdagen als designer.
+      </p>
+      <p>
+        Ik ben zelf verantwoordelijk voor mijn planning, documenteer mijn hele proces op deze blog en
+        reflecteer kritisch op mijn keuzes. Het eindresultaat stel ik voor aan een externe jury en ik
+        dien het in bij The Rookies 2027.
+      </p>
+
+      <aside class="callout callout--question">
+        <strong>{RESEARCH_QUESTION}</strong>
+      </aside>
+
+      <h2>Wat ik moet bereiken</h2>
+      <ul class="contains-task-list">
+        {
+          goals.map((g) => (
+            <li class="task-list-item">
+              <input type="checkbox" checked={g.done} disabled /> {g.text}
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>Coach</h2>
+      <p><strong>Naam coach:</strong> {coach.name || '…'}</p>
+      <table>
+        <thead>
+          <tr><th>Datum</th><th>Besproken</th><th>Feedback / actiepunten</th></tr>
+        </thead>
+        <tbody>
+          {
+            coach.meetings.map((m) => (
+              <tr>
+                <td>{m.date}</td>
+                <td>{m.href ? <a href={withBase(m.href)}>{m.topic}</a> : m.topic}</td>
+                <td>{m.feedback}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .page__head {
+    max-width: var(--measure);
+    margin-bottom: 2rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.3rem);
+    margin: 0.6rem 0 0;
+    font-weight: 550;
+  }
+</style>

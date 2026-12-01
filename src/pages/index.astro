@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { PHASES, PHASE_DATES } from '../consts';
+import { frameNo, getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const items = posts.map((post, i) => ({ post, frame: frameNo(i) })).reverse();
+
+// Groepeer per fase, meest recente fase eerst
+const groups = [...PHASES]
+  .reverse()
+  .map((phase) => ({ phase, items: items.filter((it) => it.post.data.phase === phase) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<Base>
+  <section class="hero wrap">
+    <p class="eyebrow">Procesblog · Passion Project Visual Design · Devine</p>
+    <h1>
+      Liefde vinden in een generatie die <em>altijd online</em> is, frame per frame.
+    </h1>
+  </section>
+
+  <section class="wrap log" aria-labelledby="log-title">
+    <h2 id="log-title" class="visually-hidden">Alle posts</h2>
+    {
+      groups.map((g) => (
+        <div class="phase">
+          <div class="phase__head">
+            <h3>{g.phase}</h3>
+            <span class="eyebrow">{PHASE_DATES[g.phase]}</span>
+          </div>
+          <PostList items={g.items} />
+        </div>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 6.2vw, 4.4rem);
+    max-width: 18ch;
+    margin: 0.6rem 0 1.4rem;
+    font-weight: 550;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .phase + .phase {
+    margin-top: 3.5rem;
+  }
+  .phase__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .phase__head h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-family: var(--font-body);
+    font-weight: 650;
+  }
+</style>
