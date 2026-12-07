@@ -23,7 +23,7 @@ const statement = defineCollection({
   schema: z.object({
     version: z.number(),
     label: z.string(),
-    date: z.coerce.date(),
+    date: z.coerce.date().optional(),
     projectDescription: z.string().default(''),
     coreStatement: z.string().default(''),
     researchField: z.string().default(''),
