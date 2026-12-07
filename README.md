@@ -30,7 +30,7 @@ Bestanden die met `_` beginnen worden niet gepubliceerd. Met `draft: true` verbe
 | --- | --- |
 | Planning | `src/data/planning.json` (status: `To do`, `In progress` of `Done`) |
 | Brief + coachmomenten | `src/pages/brief.astro` |
-| Project (core project statement) | `src/content/statement/v1.md`. Voor de 2e versie: kopieer naar `v2.md` en zet `version: 2` |
+| About (core project statement) | `src/content/statement/v1.md`. Voor de 2e versie: kopieer naar `v2.md` en zet `version: 2` |
 | OLR's | wordt automatisch opgebouwd uit de `olr`-tags van de posts |
 | Onderzoeksvraag, fases, OLR-teksten | `src/consts.ts` |
 

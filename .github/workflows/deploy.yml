@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Elke 2 uur opnieuw bouwen, zodat de Toggl-uren bovenaan actueel blijven
+  schedule:
+    - cron: '0 */2 * * *'
 
 permissions:
   contents: read
@@ -30,6 +33,7 @@ jobs:
         env:
           SITE: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          TOGGL_API_TOKEN: ${{ secrets.TOGGL_API_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

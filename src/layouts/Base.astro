@@ -2,6 +2,7 @@
 import { stripBase, withBase } from '../lib/url';
 import '../styles/global.css';
 import BoilHeart from '../components/BoilHeart.astro';
+import HoursBar from '../components/HoursBar.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 interface Props {
@@ -14,7 +15,7 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 const nav = [
   { href: '/', label: 'Blog' },
   { href: '/brief/', label: 'Brief' },
-  { href: '/project/', label: 'Project' },
+  { href: '/about/', label: 'About' },
   { href: '/planning/', label: 'Planning' },
   { href: '/olr/', label: "OLR's" },
 ];
@@ -42,6 +43,7 @@ const isActive = (href: string) =>
   </head>
   <body>
     <a class="skip visually-hidden" href="#main">Naar inhoud</a>
+    <HoursBar />
     <header class="site-header">
       <div class="wrap bar">
         <a href={withBase('/')} class="brand">

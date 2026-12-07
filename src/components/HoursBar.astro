@@ -1,0 +1,75 @@
+---
+import { formatDuration, getHours } from '../lib/toggl';
+
+const hours = await getHours();
+const updated = hours
+  ? new Intl.DateTimeFormat('nl-BE', {
+      timeZone: 'Europe/Brussels',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(hours.updatedAt)
+  : '';
+---
+
+{
+  hours && (
+    <div class="hours">
+      <div class="wrap hours__inner">
+        <span class="hours__label">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 9v4l2.5 2.5M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          Gewerkte uren
+        </span>
+        <span class="hours__stat">
+          Deze week <strong>{formatDuration(hours.weekSeconds)}</strong>
+        </span>
+        <span class="hours__stat">
+          Totaal <strong>{formatDuration(hours.totalSeconds)}</strong>
+        </span>
+        <span class="hours__updated">bijgewerkt {updated}</span>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .hours {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8rem;
+  }
+  .hours__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    min-height: 2.1rem;
+    padding-block: 0.35rem;
+  }
+  .hours__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.7;
+  }
+  .hours__stat strong {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    margin-left: 0.2rem;
+  }
+  .hours__updated {
+    margin-left: auto;
+    opacity: 0.55;
+  }
+  @media (max-width: 34rem) {
+    .hours__label,
+    .hours__updated {
+      display: none;
+    }
+  }
+</style>
